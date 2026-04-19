@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Train on NumPy",
+  "description": "Practice guessing the shape of randomly generated NumPy-style ndarrays.",
+  "version": "1.0.0",
+  "action": {
+    "default_title": "Train on NumPy",
+    "default_popup": "popup.html"
+  }
+}

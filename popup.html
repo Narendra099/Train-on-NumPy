@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Train on NumPy</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="app">
+      <section class="hero">
+        <div class="hero-header">
+          <div class="hero-copy">
+            <p class="eyebrow">Browser Extension</p>
+            <h1>Train on NumPy</h1>
+            <p class="subtitle">
+              Pick a topic tag, inspect the random ndarray, and answer the question.
+              Correct answers earn points. Hints cost one point.
+            </p>
+          </div>
+
+          <div class="mode-switch-wrap">
+            <span class="mode-label">Answer Mode</span>
+            <div class="mode-switch" role="tablist" aria-label="Answer mode">
+              <button id="text-mode-btn" class="mode-btn is-active" data-mode="text" type="button">
+                Text
+              </button>
+              <button id="voice-mode-btn" class="mode-btn" data-mode="voice" type="button">
+                Voice
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="status-grid">
+        <article class="status-card">
+          <span class="status-label">Score</span>
+          <strong id="score-value" class="status-value">0</strong>
+          <span class="status-note">+5 for correct answers</span>
+        </article>
+        <article class="status-card">
+          <span class="status-label">Hint Cost</span>
+          <strong class="status-value">-1</strong>
+          <span class="status-note">Only once per question</span>
+        </article>
+      </section>
+
+      <section class="tag-card">
+        <div class="section-header">
+          <span class="badge">Topic Tags</span>
+          <span id="selected-tag-label" class="selection-note">Selected: shape</span>
+        </div>
+
+        <div class="tag-groups">
+          <div class="tag-group">
+            <p class="group-title">Metrics</p>
+            <div class="tag-list">
+              <button class="tag-btn is-active" data-tag="shape" type="button">shape</button>
+              <button class="tag-btn" data-tag="ndim" type="button">ndim</button>
+              <button class="tag-btn" data-tag="size" type="button">size</button>
+              <button class="tag-btn" data-tag="dtype" type="button">dtype</button>
+              <button class="tag-btn" data-tag="itemsize" type="button">itemsize</button>
+              <button class="tag-btn" data-tag="nbytes" type="button">nbytes</button>
+              <button class="tag-btn" data-tag="strides" type="button">strides</button>
+              <button class="tag-btn" data-tag="length" type="button">len(arr)</button>
+            </div>
+          </div>
+
+          <div class="tag-group">
+            <p class="group-title">Summaries</p>
+            <div class="tag-list">
+              <button class="tag-btn" data-tag="min" type="button">min</button>
+              <button class="tag-btn" data-tag="max" type="button">max</button>
+              <button class="tag-btn" data-tag="sum" type="button">sum</button>
+              <button class="tag-btn" data-tag="mean" type="button">mean</button>
+              <button class="tag-btn" data-tag="std" type="button">std</button>
+              <button class="tag-btn" data-tag="var" type="button">var</button>
+            </div>
+          </div>
+
+          <div class="tag-group">
+            <p class="group-title">Indexing / Structure</p>
+            <div class="tag-list">
+              <button class="tag-btn" data-tag="transpose" type="button">arr.T</button>
+              <button class="tag-btn" data-tag="reshape" type="button">reshape</button>
+              <button class="tag-btn" data-tag="flatten" type="button">flatten</button>
+              <button class="tag-btn" data-tag="squeeze" type="button">squeeze</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <span class="badge">Challenge</span>
+          <button id="new-array-btn" class="secondary-btn" type="button">
+            Try Again
+          </button>
+        </div>
+
+        <h2 id="question-title" class="question-title">What is the shape of <code>arr</code>?</h2>
+        <p id="question-note" class="question-note"></p>
+
+        <pre id="array-display" class="array-display" aria-live="polite"></pre>
+
+        <div class="toolbar">
+          <button id="hint-btn" class="secondary-btn" type="button">Use Hint (-1)</button>
+          <span id="hint-status" class="hint-status">Hint unused</span>
+        </div>
+
+        <div id="hint-panel" class="hint-panel hidden"></div>
+
+        <div class="input-group">
+          <label id="answer-label" for="shape-input">Your answer</label>
+          <div id="voice-panel" class="voice-panel hidden">
+            <div class="voice-toolbar">
+              <button id="voice-listen-btn" class="secondary-btn" type="button">
+                Start Listening
+              </button>
+              <span id="voice-status" class="voice-status">Voice mode is ready.</span>
+            </div>
+            <p class="voice-tip">
+              Say your answer, then say <code>submit answer</code> to submit only the answer.
+            </p>
+          </div>
+          <input
+            id="shape-input"
+            type="text"
+            placeholder="Examples: (2, 3) or 4, 5, 2"
+            autocomplete="off"
+          />
+          <p id="answer-help" class="hint"></p>
+          <p id="inline-feedback" class="inline-feedback hidden"></p>
+        </div>
+
+        <button id="submit-btn" class="primary-btn" type="button">
+          Submit Guess
+        </button>
+      </section>
+    </main>
+
+    <div id="result-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 id="result-title">Result</h2>
+          <button id="close-modal-btn" class="icon-btn" type="button" aria-label="Close result">
+            ×
+          </button>
+        </div>
+
+        <p id="result-message" class="result-message"></p>
+        <p id="actual-answer" class="actual-answer"></p>
+        <p id="result-points" class="result-points"></p>
+
+        <button id="toggle-reason-btn" class="secondary-btn" type="button">
+          Show Reason
+        </button>
+        <div id="reason-box" class="reason-box hidden"></div>
+
+        <button id="next-round-btn" class="primary-btn" type="button">
+          Try Another
+        </button>
+      </div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
